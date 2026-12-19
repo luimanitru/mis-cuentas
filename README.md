@@ -1,0 +1,117 @@
+# CuentaHogar: cómo ponerla en el celular de tu mamá
+
+## Cuál es la mejor forma de instalarla
+
+| Opción | Lo bueno | Lo malo |
+|---|---|---|
+| **A. App web instalable (PWA) en GitHub Pages + «Instalar» desde Chrome** (recomendada) | Gratis, sin firmar nada ni permisos raros. En Android con Chrome queda como una app de verdad: ícono propio, aparece en el cajón de apps y en Ajustes del teléfono, abre sin barra de navegador y funciona sin internet. Las mejoras le llegan solas. | Hay que subir los archivos a GitHub una vez. |
+| B. Convertirla en APK con PWABuilder o Bubblewrap | Se instala desde un archivo .apk. | Igual necesita la página publicada en internet. Hay que firmar el APK y guardar la llave, subir un archivo de verificación al sitio, y en el celular de ella permitir «instalar apps de fuentes desconocidas». Cada mejora exige un APK nuevo. Los datos quedan igual de guardados que en la opción A. |
+| C. Otro hosting gratuito (Netlify, Cloudflare Pages…) | Funciona igual que la A. | Hay que abrir otra cuenta; tú ya tienes GitHub. |
+
+**Recomendación: la opción A.** La B da más trabajo y más riesgo sin ninguna ventaja para una sola persona.
+
+Requisito: el celular de ella debe tener **Google Chrome**. Si es un teléfono con servicios de Google (casi todos los Android salvo los Huawei recientes), Chrome la instala como app completa. Si no los tiene, queda como un acceso directo en la pantalla de inicio, que también funciona.
+
+---
+
+## Parte 1. Publicarla gratis en GitHub Pages (una sola vez)
+
+### Desde el computador (lo más fácil)
+
+1. Descomprime **cuentahogar.zip** en una carpeta. Verás 7 archivos: `index.html`, `calc.js`, `sw.js`, `manifest.webmanifest`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`.
+2. Entra a **github.com** con tu cuenta.
+3. Arriba a la derecha toca **+** → **New repository**.
+4. En **Repository name** escribe `mis-cuentas` (en minúsculas y sin espacios).
+5. Marca **Public**. GitHub Pages gratis solo funciona con repositorios públicos. Ahí solo queda el código; los gastos de tu mamá nunca se suben, viven en su celular.
+6. Toca **Create repository**.
+7. En la página que aparece, toca el enlace **uploading an existing file**.
+8. Arrastra los **7 archivos** (no la carpeta, los archivos sueltos) y espera a que carguen.
+9. Abajo toca **Commit changes**.
+10. Arriba en el repositorio toca **Settings** → en el menú de la izquierda **Pages**.
+11. En **Source** elige **Deploy from a branch**. En **Branch** elige **main** y **/ (root)**. Toca **Save**.
+12. Espera 1 o 2 minutos y recarga esa página. Arriba aparecerá: *Your site is live at* `https://TU-USUARIO.github.io/mis-cuentas/`. Esa es la dirección de la app.
+13. Ábrela en tu celular para comprobar que carga.
+
+### Si solo tienes el celular
+
+Se puede, con Chrome del celular:
+
+1. Descomprime el zip con la app de archivos del teléfono (Files de Google lo hace: toca el zip → **Extraer**).
+2. Entra a github.com en Chrome. Si algún botón no aparece, abre el menú **⋮** y marca **Sitio de escritorio**.
+3. Sigue los mismos pasos 3 a 12. En el paso 8, toca **choose your files** y selecciona los 7 archivos.
+
+---
+
+## Parte 2. Instalarla en el celular de ella
+
+1. En el celular de ella abre **Chrome** (no otro navegador) y escribe la dirección `https://TU-USUARIO.github.io/mis-cuentas/`.
+2. Espera a que cargue la primera vez con internet.
+3. Toca el menú **⋮** (arriba a la derecha) → **Instalar aplicación** o **Agregar a la pantalla principal** → **Instalar**.
+4. Aparece el ícono en la pantalla de inicio. Déjalo en la primera pantalla, donde ella lo vea siempre.
+5. Ábrela desde el ícono (ya no desde Chrome). Desde ahí funciona sin internet.
+6. Antes de dársela: en **Ajustes** elige el **tamaño de la letra** que ella lea cómodo y, si van a usar fondos, créalos juntos.
+
+---
+
+## Parte 3. Cómo se usa (para explicarle a ella)
+
+- **Anotar un gasto:** escribe el valor con los números grandes → **Siguiente** → toca la categoría. Listo. Si se equivocó, toca **Deshacer** en el aviso de abajo.
+- **Detalle (si quiere):** antes de tocar la categoría puede escribir qué compró ("arroz y huevos", "recibo de la luz"). La app le sugiere lo que ya ha escrito.
+- **Ingreso:** arriba cambia **Gasto** por **Ingreso** cuando le entre plata (dinero que recibe, ayuda familiar…).
+- **Más opciones:** cambiar la fecha o marcar **Se paga cada mes** (arriendo, servicios). Esos pagos aparecen luego en Anotar con un botón para registrarlos con un toque.
+- **Movimientos:** la lista del mes. Tocar uno permite corregirlo, cambiarle el detalle o el fondo, anotarlo otra vez hoy o borrarlo. Arriba hay un **buscador** que busca en todos los meses.
+- **Resumen**, todo en frases sencillas: cuánto lleva gastado, cómo va frente al mes pasado, con cuánto terminará el mes si sigue igual, la semana, en qué se le fue la plata, los presupuestos con semáforo, lo que entró frente a lo que salió y los últimos 6 meses.
+
+### Fondos (opcional)
+
+Un fondo es como un sobre: por ejemplo **Mercado**, **Servicios**, **Ahorro**.
+
+1. En **Ajustes → Fondos → Crear un fondo**: nombre y cuánta plata pone en él.
+2. Al anotar, debajo del detalle aparece **¿De qué fondo sale?** (o **¿A qué fondo entra?** en los ingresos):
+   - **El de siempre** (viene marcado): la app usa el fondo que ella usó la última vez con esa categoría; la primera vez, el fondo que se llame igual que la categoría o el primero.
+   - Puede tocar otro fondo, o **Ninguno**.
+3. El aviso le dice: «Salió de Mercado: le quedan $X».
+4. Aparece la pestaña **Fondos** abajo: el total y cuánto queda en cada uno. Verde va bien, amarillo le queda poco para lo que gasta, rojo quedó debiendo.
+5. **Pasar plata de un fondo a otro**: por ejemplo, cuando le entra plata al fondo Ahorro, puede repartirla a Mercado y Servicios.
+6. Tocar un fondo permite ver sus movimientos, cambiarle el nombre o **corregir cuánto tiene** si no cuadra con la plata real.
+
+Si no crea fondos, no aparece nada de esto.
+
+### Ajustes, por secciones
+
+- **Para usted:** el nombre con que la app la saluda, el tamaño de la letra y «Mostrar primero las categorías que más uso».
+- **Fondos:** crear y ver los fondos.
+- **Categorías y pagos:** cambiar nombre, dibujo o presupuesto de cada categoría, subirla o bajarla de puesto, esconderla, y ver los pagos de cada mes.
+- **Copias y datos:** enviar o guardar la copia, restaurarla, descargar para Excel, cada cuánto recordar la copia (cada semana, cada mes o nunca) y **Borrar todo** (pide confirmar dos veces).
+- **Ayuda:** cómo se usa en 6 pasos y la bienvenida otra vez.
+
+Lo que la app no trae, y por qué:
+- **Recordatorio diario con notificación:** una app web instalada no puede programar avisos diarios sin un servidor. Lo más sencillo es una alarma diaria en el Reloj del celular, por ejemplo a las 8 p. m., que diga «Anotar gastos».
+- **Clave o PIN:** si ella la olvida, no podría entrar a sus cuentas, y los datos igual quedan dentro de Chrome. El bloqueo de pantalla del celular ya protege la app.
+- **Día de inicio del mes distinto al 1:** cambiaría todos los cálculos del resumen; se puede agregar después si hace falta.
+
+---
+
+## Parte 4. El logo
+
+La app trae su propio logo: una casita con una moneda, en los colores de la app. Los archivos `logo.svg` (para imprimir o agrandar sin que se pixele) y `logo-1024.png` están en la misma carpeta; no hace falta subirlos a GitHub.
+
+## Parte 5. Copias de seguridad (importante)
+
+Los datos viven solo en el celular de ella, dentro de Chrome. Se pueden perder si:
+- se borran los datos de Chrome o de la app desde Ajustes del teléfono,
+- se desinstala la app,
+- cambia de celular.
+
+Para cuidarlos:
+- En **Ajustes → Enviar copia**, la app comparte un archivo por WhatsApp o correo. Que te lo mande una vez al mes; la app se lo recuerda (cada semana o cada mes, según lo elegido en Ajustes).
+- **Celular nuevo:** instala la app igual (Parte 2) y en **Ajustes → Restaurar una copia** elige el archivo.
+- **Descargar para Excel** genera un `.csv` que abre en Excel o Google Sheets.
+
+---
+
+## Parte 6. Si después cambias algo de la app
+
+1. En el repositorio de GitHub toca **Add file → Upload files** y sube los archivos nuevos (reemplazan a los viejos).
+2. En `sw.js` cambia `cuentahogar-v4` por el siguiente número (`v5`, `v6`…). Sin esto el celular sigue mostrando la versión guardada.
+3. El celular de ella toma la versión nueva la segunda vez que abra la app. Sus datos no se tocan.

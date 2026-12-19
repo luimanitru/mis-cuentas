@@ -51,6 +51,23 @@ Se puede, con Chrome del celular:
 5. Ábrela desde el ícono (ya no desde Chrome). Desde ahí funciona sin internet.
 6. Antes de dársela: en **Ajustes** elige el **tamaño de la letra** que ella lea cómodo y, si van a usar fondos, créalos juntos.
 
+### Si al abrirla sale "CuentaHogar se detuvo" (celulares viejos)
+
+En algunos celulares con Android 7 u 8 (por ejemplo, el Samsung Galaxy J7 de 2017), la app instalada se cierra apenas se abre. La falla es de esa versión de Chrome al crear la app, no de los datos. En ese caso se usa un acceso directo común, que abre CuentaHogar dentro de Chrome y funciona igual, también sin internet:
+
+1. Quita la app que falla: deja el dedo sobre el ícono **CuentaHogar** → **Desinstalar** (o en **Ajustes del teléfono → Aplicaciones → CuentaHogar → Desinstalar**).
+2. En Chrome abre esta dirección exacta: `https://luimanitru.github.io/mis-cuentas/?acceso=1`
+3. Menú **⋮** → **Agregar a la pantalla principal** → **Agregar**. El ícono queda en la pantalla de inicio.
+4. Ábrela desde ese ícono. Se ve con la barra de Chrome arriba; es normal.
+
+Con `?acceso=1` la app no se ofrece para instalar, así que Chrome hace un acceso directo y no una app aparte.
+
+### Si se instaló pero no aparece el ícono
+
+1. Busca **CuentaHogar** en el cajón de aplicaciones (deslizando hacia arriba) o en **Ajustes del teléfono → Aplicaciones**. Si está, arrástrala a la pantalla de inicio.
+2. En Xiaomi, Honor, Huawei y otros, el teléfono puede impedir que Chrome ponga íconos: **Ajustes del teléfono → Aplicaciones → Chrome → Permisos** y activa **Accesos directos en la pantalla de inicio** (o "Crear accesos directos"). Luego vuelve a instalarla desde Chrome.
+3. Si no aparece en ninguna parte, la instalación no terminó: usa el acceso directo de la sección anterior.
+
 ---
 
 ## Parte 3. Cómo se usa (para explicarle a ella)
@@ -115,5 +132,5 @@ Para cuidarlos:
 ## Parte 6. Si después cambias algo de la app
 
 1. En el repositorio de GitHub toca **Add file → Upload files** y sube los archivos nuevos (reemplazan a los viejos).
-2. En `sw.js` cambia `cuentahogar-v6` por el siguiente número (`v7`, `v8`…). Sin esto el celular sigue mostrando la versión guardada.
+2. En `sw.js` cambia `cuentahogar-v7` por el siguiente número (`v8`, `v9`…). Sin esto el celular sigue mostrando la versión guardada.
 3. El celular de ella toma la versión nueva la segunda vez que abra la app. Sus datos no se tocan.

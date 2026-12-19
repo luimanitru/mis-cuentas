@@ -6,7 +6,11 @@
 <title>CuentaHogar</title>
 <meta name="claude:search" content="CuentaHogar es una aplicación sencilla para anotar gastos e ingresos del hogar en pesos colombianos, con letra y botones grandes y colores cálidos. Se escribe el valor, se toca la categoría y queda guardado; la plata se puede repartir en fondos, como sobres. Un resumen mensual en frases sencillas muestra en qué se gastó, cómo va el mes, presupuestos con semáforo y los últimos meses. Es una libreta de cuentas o control de gastos que funciona sin internet.">
 <meta name="theme-color" content="#fdf6ee">
-<link rel="manifest" href="manifest.webmanifest">
+<script>
+// Con ?acceso en la dirección no se ofrece instalar la app: Chrome crea un acceso directo común.
+// Sirve en celulares viejos donde la app instalada se cierra sola.
+if (!/[?&]acceso\b/.test(location.search)) { var mf = document.createElement('link'); mf.rel = 'manifest'; mf.href = 'manifest.webmanifest'; document.head.appendChild(mf); }
+</script>
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -340,7 +344,7 @@ dialog textarea{width:100%;height:160px;background:var(--bg);color:var(--soft);b
 {
 const C = window.Calc;
 const KEY = 'misCuentas.v1';
-const APP_VERSION = '1.3';
+const APP_VERSION = '1.4';
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0, minimumFractionDigits: 0 });

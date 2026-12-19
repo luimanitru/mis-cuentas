@@ -30,6 +30,7 @@ header h1{font-size:22px;font-weight:700;letter-spacing:-.01em}
 .sec{font-size:15px;font-weight:700;color:var(--soft);margin:22px 4px 8px}
 .sec:first-child{margin-top:6px}
 .help{margin:4px 0 6px;padding-left:22px}.help li{margin:6px 0;font-size:16px}
+.acerca p{margin:0;color:var(--soft);font-size:15px}.acerca p+p{margin-top:4px}.acerca b{color:var(--ink)}
 header small{text-align:right;color:var(--soft);font-size:15px}
 main{max-width:640px;margin:0 auto;padding:0 16px}
 section[hidden]{display:none}
@@ -306,6 +307,12 @@ dialog textarea{width:100%;height:160px;background:var(--bg);color:var(--soft);b
     <h3>Tenerla como aplicación</h3>
     <button type="button" class="big" id="instBtn">Instalar en el celular</button>
   </div>
+
+  <h2 class="sec">Acerca de</h2>
+  <div class="card acerca">
+    <p><b>CuentaHogar</b> · versión <span id="appVersion"></span></p>
+    <p>© 2026 Luis Manuel Niño Trujillo. Todos los derechos reservados.</p>
+  </div>
 </section>
 </main>
 
@@ -325,6 +332,7 @@ dialog textarea{width:100%;height:160px;background:var(--bg);color:var(--soft);b
 {
 const C = window.Calc;
 const KEY = 'misCuentas.v1';
+const APP_VERSION = '1.1';
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0, minimumFractionDigits: 0 });
@@ -779,6 +787,7 @@ function renderAjustes() {
   $('instalar').hidden = !installEvt;
   if (document.activeElement !== $('miNombre')) $('miNombre').value = data.settings.name;
   $('porUso').checked = data.settings.sortByUse;
+  $('appVersion').textContent = APP_VERSION;
   document.querySelectorAll('[data-bkevery]').forEach(b => b.setAttribute('aria-pressed', Number(b.dataset.bkevery) === data.settings.backupEvery));
   $('fundInfo').innerHTML = hasFunds() ? '<button type="button" class="plata ' + balances().level + '" data-go="fondos"><p>Tiene ' + data.funds.length + (data.funds.length === 1 ? ' fondo' : ' fondos') + ' con <b>' + fmt(balances().total) + '</b></p><p>Toque aquí para verlos.</p></button>' : '';
   $('addFund').textContent = hasFunds() ? 'Agregar otro fondo' : 'Crear un fondo';

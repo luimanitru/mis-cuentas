@@ -29,8 +29,8 @@ h1,h2,h3{margin:0;line-height:1.1;font-weight:600}
 header{padding:calc(14px + env(safe-area-inset-top)) 18px 6px;display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px}
 header h1{font-size:22px;font-weight:700;letter-spacing:-.01em}
 .brand{display:flex;align-items:center;gap:10px}.brand svg{width:40px;height:40px;flex:none}
-.hola{position:relative;padding-right:44px !important;display:flex;align-items:center;gap:16px;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:16px;margin:4px 0 12px}
-.hola svg{width:84px;height:84px;flex:none}.hola p{margin:0;font-size:17px}.hola b{display:block;font-size:22px;margin-bottom:4px}
+.splash{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;transition:opacity .35s}
+.splash.out{opacity:0}.splash svg{width:120px;height:120px}.splash p{margin:0;font-size:20px;color:var(--soft)}.splash b{display:block;font-size:30px;color:var(--ink)}
 .sec{font-size:15px;font-weight:700;color:var(--soft);margin:22px 4px 8px}
 .sec:first-child{margin-top:6px}
 .help{margin:4px 0 6px;padding-left:22px}.help li{margin:6px 0;font-size:16px}
@@ -197,11 +197,11 @@ dialog textarea{width:100%;height:160px;background:var(--bg);color:var(--soft);b
 </style>
 </head>
 <body>
+<div id="splash" class="splash" hidden><svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#c2410c"/><rect x="65" y="22" width="8" height="16" fill="#fdf6ee"/><path d="M50 17 87 48H77V82H23V48H13Z" fill="#fdf6ee"/><circle cx="50" cy="63" r="15.5" fill="#f2c94c"/><circle cx="50" cy="63" r="12.1" fill="none" stroke="#7c2d12" stroke-width="1.4"/><text x="50" y="63.5" text-anchor="middle" dominant-baseline="central" font-family="Hanken Grotesk, DejaVu Sans, Arial, sans-serif" font-weight="700" font-size="19" fill="#7c2d12">$</text></svg><p><b>CuentaHogar</b><span id="splashTxt">Bienvenida</span></p></div>
 <header><span class="brand"><svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#c2410c"/><rect x="65" y="22" width="8" height="16" fill="#fdf6ee"/><path d="M50 17 87 48H77V82H23V48H13Z" fill="#fdf6ee"/><circle cx="50" cy="63" r="15.5" fill="#f2c94c"/><circle cx="50" cy="63" r="12.1" fill="none" stroke="#7c2d12" stroke-width="1.4"/><text x="50" y="63.5" text-anchor="middle" dominant-baseline="central" font-family="Hanken Grotesk, DejaVu Sans, Arial, sans-serif" font-weight="700" font-size="19" fill="#7c2d12">$</text></svg><h1>CuentaHogar</h1></span><small id="hoy"></small></header>
 <main>
 
 <section id="v-anotar" aria-label="Anotar">
-  <div class="hola" id="hola" hidden><button type="button" class="x" id="holaX" aria-label="Cerrar la bienvenida">✕</button><svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#c2410c"/><rect x="65" y="22" width="8" height="16" fill="#fdf6ee"/><path d="M50 17 87 48H77V82H23V48H13Z" fill="#fdf6ee"/><circle cx="50" cy="63" r="15.5" fill="#f2c94c"/><circle cx="50" cy="63" r="12.1" fill="none" stroke="#7c2d12" stroke-width="1.4"/><text x="50" y="63.5" text-anchor="middle" dominant-baseline="central" font-family="Hanken Grotesk, DejaVu Sans, Arial, sans-serif" font-weight="700" font-size="19" fill="#7c2d12">$</text></svg><p><b>Bienvenida a CuentaHogar</b>Escriba cuánto gastó, toque Siguiente y elija en qué fue.</p></div>
   <div id="plata" hidden></div>
   <div class="seg" role="group" aria-label="Tipo de movimiento">
     <button type="button" id="tGasto" aria-pressed="true">Gasto</button>
@@ -367,7 +367,7 @@ dialog textarea{width:100%;height:160px;background:var(--bg);color:var(--soft);b
 {
 const C = window.Calc;
 const KEY = 'misCuentas.v1';
-const APP_VERSION = '1.9';
+const APP_VERSION = '2.0';
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0, minimumFractionDigits: 0 });
@@ -583,8 +583,6 @@ function renderAnotar() {
   const g = st.type === 'gasto';
   $('tGasto').setAttribute('aria-pressed', g); $('tIngreso').setAttribute('aria-pressed', !g);
   $('bkLine').hidden = !needsBackup();
-  $('hola').hidden = st.step !== 1 || !(data.settings.hola || (!data.settings.holaVisto && data.items.length === 0));
-  $('hola').querySelector('b').textContent = 'Bienvenida a CuentaHogar' + (data.settings.name ? ', ' + data.settings.name : '');
   $('plata').hidden = !hasFunds() || st.step !== 1;
   $('plata').innerHTML = fondosPill();
   renderFondoPick();
@@ -993,7 +991,7 @@ $('addCat').addEventListener('click', () => editCat(null));
 $('addFund').addEventListener('click', () => editFund(null));
 $('miNombre').addEventListener('change', () => { data.settings.name = $('miNombre').value.trim().slice(0, 30); save(); render(); toast(data.settings.name ? 'Listo, la saludo como ' + data.settings.name + '.' : 'Listo, sin nombre.'); });
 $('porUso').addEventListener('change', () => { data.settings.sortByUse = $('porUso').checked; save(); toast(data.settings.sortByUse ? 'Las categorías que más usa saldrán primero.' : 'Las categorías salen en el orden de la lista.'); });
-$('verBienvenida').addEventListener('click', () => { data.settings.hola = true; save(); go('anotar'); });
+$('verBienvenida').addEventListener('click', () => showSplash());
 $('borrarTodo').addEventListener('click', async () => {
   if (!(await ask('¿Borrar todas sus cuentas? Se borran ' + data.items.length + ' registros, los fondos y los pagos de cada mes.', 'Sí, borrar'))) return;
   await new Promise(r => setTimeout(r));
@@ -1017,7 +1015,6 @@ function quickBackup() {
 $('bkShare').addEventListener('click', quickBackup);
 $('bkQuick').addEventListener('click', quickBackup);
 $('bkX').addEventListener('click', () => { data.settings.bkSnooze = today(); save(); renderAnotar(); toast('Se lo recuerdo más adelante. La copia también está en Ajustes.'); });
-$('holaX').addEventListener('click', () => { data.settings.hola = false; data.settings.holaVisto = true; save(); renderAnotar(); });
 $('csv').addEventListener('click', () => { if (download('cuentahogar-' + today() + '.csv', C.toCSV(data), 'text/csv;charset=utf-8')) toast('Archivo para Excel en Descargas.'); });
 $('bkLoad').addEventListener('click', () => $('bkFile').click());
 $('bkFile').addEventListener('change', async e => {
@@ -1128,6 +1125,16 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) { if
 // conservar lo que se estaba escribiendo si la página se recarga en la vista previa
 function snap() { window.claude?.hot?.snapshot?.(() => ({ ...st, nota: $('nota').value, fecha: $('fecha').value })); }
 
+// Pantalla de bienvenida breve al abrir la app: se va sola o al tocarla.
+function showSplash() {
+  const el = $('splash');
+  $('splashTxt').textContent = 'Bienvenida' + (data.settings.name ? ', ' + data.settings.name : '');
+  el.classList.remove('out'); el.hidden = false;
+  let gone = false;
+  const done = () => { if (gone) return; gone = true; el.classList.add('out'); setTimeout(() => { el.hidden = true; }, 350); };
+  el.onclick = done;
+  setTimeout(done, 1300);
+}
 function start(saved) {
   data = load();
   if (saved && typeof saved === 'object' && saved.view) {
@@ -1137,6 +1144,9 @@ function start(saved) {
   }
   applyTextSize();
   go(st.view);
+  let first = true;
+  try { first = !sessionStorage.getItem('cuentahogar.splash'); sessionStorage.setItem('cuentahogar.splash', '1'); } catch (e) {}
+  if (first && !(saved && saved.view)) showSplash();
   askPersist();
   if ('serviceWorker' in navigator && !inFrame && location.protocol === 'https:') {
     // Si llega una versión nueva de la app, se recarga sola una vez para mostrarla.

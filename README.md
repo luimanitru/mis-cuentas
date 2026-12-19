@@ -105,7 +105,7 @@ Si no crea fondos, no aparece nada de esto.
 - **Fondos:** crear y ver los fondos.
 - **Categorías y pagos:** cambiar nombre, dibujo o presupuesto de cada categoría, subirla o bajarla de puesto, esconderla, y ver los pagos de cada mes.
 - **Copias y datos:** enviar o guardar la copia, restaurarla, descargar para Excel, cada cuánto recordar la copia (cada semana, cada mes o nunca) y **Borrar todo** (pide confirmar dos veces).
-- **Ayuda:** cómo se usa en 6 pasos y la bienvenida otra vez. La bienvenida sale solo la primera vez: se cierra con la **✕** o al anotar el primer movimiento.
+- **Ayuda:** cómo se usa en 6 pasos y la bienvenida otra vez. Al abrir la app aparece por un momento la bienvenida con el logo (y el nombre de ella, si lo puso en Ajustes); se va sola o al tocarla. Arriba, en todas las pestañas, está el saludo con la fecha.
 
 Lo que la app no trae, y por qué:
 - **Recordatorio diario con notificación:** una app web instalada no puede programar avisos diarios sin un servidor. Lo más sencillo es una alarma diaria en el Reloj del celular, por ejemplo a las 8 p. m., que diga «Anotar gastos».
@@ -136,5 +136,5 @@ Para cuidarlos:
 ## Parte 6. Si después cambias algo de la app
 
 1. En el repositorio de GitHub toca **Add file → Upload files** y sube los archivos nuevos (reemplazan a los viejos).
-2. En `sw.js` cambia `cuentahogar-v12` por el siguiente número (`v13`, `v14`…). Sin esto el celular sigue mostrando la versión guardada.
+2. En `sw.js` cambia `cuentahogar-v13` por el siguiente número (`v14`, `v15`…). Sin esto el celular sigue mostrando la versión guardada.
 3. El celular de ella toma la versión nueva la segunda vez que abra la app. Sus datos no se tocan.

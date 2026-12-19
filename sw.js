@@ -1,6 +1,6 @@
 // CuentaHogar: permite abrir la app sin internet.
 // Al cambiar cualquier archivo de la app, suba este número para que el celular tome la versión nueva.
-const VERSION = 'cuentahogar-v12';
+const VERSION = 'cuentahogar-v13';
 const SHELL = ['./', 'index.html', 'calc.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
 
 self.addEventListener('install', e => {

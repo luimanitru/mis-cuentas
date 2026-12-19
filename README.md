@@ -136,5 +136,5 @@ Para cuidarlos:
 ## Parte 6. Si después cambias algo de la app
 
 1. En el repositorio de GitHub toca **Add file → Upload files** y sube los archivos nuevos (reemplazan a los viejos).
-2. En `sw.js` cambia `cuentahogar-v9` por el siguiente número (`v10`, `v11`…). Sin esto el celular sigue mostrando la versión guardada.
+2. En `sw.js` cambia `cuentahogar-v10` por el siguiente número (`v11`, `v12`…). Sin esto el celular sigue mostrando la versión guardada.
 3. El celular de ella toma la versión nueva la segunda vez que abra la app. Sus datos no se tocan.

@@ -104,6 +104,12 @@ details.more{margin:16px 0 0;background:var(--panel);border:1px solid var(--line
 details.more summary{min-height:52px;display:flex;align-items:center;font-weight:600;color:var(--sky);cursor:pointer}
 details.more label{display:block;margin:4px 0 14px;color:var(--soft);font-size:16px}
 details.more label input{margin-top:6px;color:var(--ink)}
+.mic{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin:0 0 12px}
+.mic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.oido{font-size:20px;font-weight:600;min-height:56px;background:var(--bg);border-radius:14px;padding:12px 14px;margin:0}
+.oido.on::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--pink);margin-right:10px;vertical-align:middle;animation:latido 1s infinite}
+@keyframes latido{50%{opacity:.25}}
+dialog .seg{margin:0 0 14px}
 .banner{background:var(--pink);color:#fff;border-radius:16px;padding:12px 16px;margin:6px 0 14px;display:flex;gap:12px;align-items:center;justify-content:space-between;font-weight:600;font-size:16px}
 .banner button{background:#fff;color:var(--pink);padding:0 14px;min-height:44px;flex:none}
 .month{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0 14px}
@@ -180,7 +186,7 @@ dialog textarea{width:100%;height:160px;background:var(--bg);color:var(--soft);b
 <main>
 
 <section id="v-anotar" aria-label="Anotar">
-  <div id="bkBanner" class="banner" hidden><span>Hace rato no guarda una copia de sus cuentas.</span><button type="button" data-go="ajustes">Guardar</button></div>
+  <div id="bkBanner" class="banner" hidden><span>Hace rato no guarda una copia de sus cuentas.</span><button type="button" id="bkQuick">Hacer copia</button></div>
   <div class="hola" id="hola" hidden><svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#c2410c"/><rect x="65" y="22" width="8" height="16" fill="#fdf6ee"/><path d="M50 17 87 48H77V82H23V48H13Z" fill="#fdf6ee"/><circle cx="50" cy="63" r="15.5" fill="#f2c94c"/><circle cx="50" cy="63" r="12.1" fill="none" stroke="#7c2d12" stroke-width="1.4"/><text x="50" y="63.5" text-anchor="middle" dominant-baseline="central" font-family="Hanken Grotesk, DejaVu Sans, Arial, sans-serif" font-weight="700" font-size="19" fill="#7c2d12">$</text></svg><p><b>Bienvenida a CuentaHogar</b>Escriba cuánto gastó, toque Siguiente y elija en qué fue.</p></div>
   <div id="plata" hidden></div>
   <div class="seg" role="group" aria-label="Tipo de movimiento">
@@ -190,6 +196,7 @@ dialog textarea{width:100%;height:160px;background:var(--bg);color:var(--soft);b
   <div id="paso1">
     <div class="amount zero" id="montoTxt" aria-live="polite">$ 0</div>
     <p class="hint" id="paso1hint">Escriba cuánto gastó</p>
+    <button type="button" class="ghost mic" id="micBtn" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg>Decirlo hablando</button>
     <div class="pad" id="pad">
       <button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button>
       <button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button>
@@ -271,8 +278,8 @@ dialog textarea{width:100%;height:160px;background:var(--bg);color:var(--soft);b
     <h3>Copia de seguridad</h3>
     <p class="note" id="bkInfo" style="margin:0 0 12px"></p>
     <div class="set">
-      <button type="button" class="big" id="bkShare" hidden>Enviar copia (WhatsApp, correo…)</button>
-      <button type="button" class="ghost" id="bkSave">Guardar copia en el celular</button>
+      <button type="button" class="big" id="bkShare">Hacer copia ahora</button>
+      <button type="button" class="ghost" id="bkSave" hidden>Guardar copia en el celular</button>
       <button type="button" class="ghost" id="bkLoad">Restaurar una copia</button>
       <button type="button" class="ghost" id="csv">Descargar para Excel</button>
       <input type="file" id="bkFile" accept=".json,application/json" hidden>
@@ -281,6 +288,7 @@ dialog textarea{width:100%;height:160px;background:var(--bg);color:var(--soft);b
     <div class="seg three" role="group" aria-label="Cada cuánto recordar la copia" style="margin:0">
       <button type="button" data-bkevery="7">Cada semana</button><button type="button" data-bkevery="30">Cada mes</button><button type="button" data-bkevery="0">Nunca</button>
     </div>
+    <p class="note" id="persistInfo" hidden></p>
     <p class="note">Sus cuentas se guardan solo en este celular. Con una copia enviada por WhatsApp no se pierden si cambia de celular o se borran los datos de Chrome.</p>
   </div>
   <div class="card">
@@ -332,7 +340,7 @@ dialog textarea{width:100%;height:160px;background:var(--bg);color:var(--soft);b
 {
 const C = window.Calc;
 const KEY = 'misCuentas.v1';
-const APP_VERSION = '1.1';
+const APP_VERSION = '1.3';
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0, minimumFractionDigits: 0 });
@@ -344,6 +352,7 @@ const today = () => C.ymd(new Date());
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
 const ICONS = {
+  mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/>',
   cart: '<path d="M3 4h2l2.4 10.2a1 1 0 0 0 1 .8h8.9a1 1 0 0 0 1-.8L20 7H6.2"/><circle cx="9" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/>',
   bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
   cross: '<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>',
@@ -402,7 +411,18 @@ function migrate(d) {
   return d;
 }
 let storageOk = true;
+// Pide a Chrome que no borre los datos cuando falte espacio. Si lo niega, no se molesta a la usuaria.
+let persisted = null, persistRetried = false;
+async function askPersist() {
+  if (!navigator.storage || !navigator.storage.persist) return;
+  try {
+    persisted = navigator.storage.persisted ? await navigator.storage.persisted() : false;
+    if (!persisted) persisted = await navigator.storage.persist();
+  } catch (e) { return; }
+  if (st.view === 'ajustes') renderAjustes();
+}
 function save() {
+  if (persisted === false && !persistRetried) { persistRetried = true; askPersist(); }
   try { localStorage.setItem(KEY, JSON.stringify(data)); storageOk = true; }
   catch (e) { storageOk = false; toast('No se pudo guardar en el celular. Guarde una copia ya.', null, true); }
 }
@@ -574,6 +594,19 @@ function payFixed(id) {
   data.items.push(item); save(); renderAnotar();
   toast('Anotado: ' + (f.note || catById(f.cat).name) + ' ' + fmt(f.amount) + fundNote(item), () => { data.items = data.items.filter(i => i.id !== item.id); save(); render(); toast('Se quitó.'); });
 }
+function announceSaved(item, fijo) {
+  const c = catById(item.cat);
+  let warn = null;
+  if (item.type === 'gasto' && c.budget > 0) {
+    const b = C.budgetStatus([c], data.items, item.date.slice(0, 7))[0];
+    if (b.over) warn = 'Ojo: ya pasó el presupuesto de ' + c.name + ' (' + fmt(c.budget) + ') en ' + fmt(-b.left) + '.';
+    else if (b.pct >= 80) warn = 'Le quedan ' + fmt(b.left) + ' del presupuesto de ' + c.name + '.';
+  }
+  const resto = fundNote(item);
+  const fr = item.fund ? balOf(item.fund) : null;
+  const msg = 'Guardado: ' + c.name + (item.note ? ' (' + item.note + ')' : '') + ' ' + fmt(item.amount) + (fijo ? '. Quedó en Pagos de cada mes' : '') + resto;
+  toast(warn ? msg + '. ' + warn : msg, () => { data.items = data.items.filter(i => i.id !== item.id); if (fijo) data.fixed = data.fixed.filter(f => f.id !== item.fixedId); save(); render(); toast('Se quitó el último registro.'); }, (!!warn && warn.startsWith('Ojo')) || (!!fr && fr.balance < 0 && item.type === 'gasto'));
+}
 function press(k) {
   if (k === 'del') st.amount = st.amount.slice(0, -1);
   else if ((st.amount + k).replace(/^0+/, '').length <= 9) st.amount = (st.amount + k).replace(/^0+/, '');
@@ -592,16 +625,7 @@ function addItem(catId) {
   const c = catById(catId);
   st.amount = ''; st.step = 1; st.fund = 'auto'; $('nota').value = ''; $('fecha').value = today(); $('mas').open = false; $('nota').blur();
   renderAnotar(); snap();
-  let warn = null;
-  if (item.type === 'gasto' && c.budget > 0) {
-    const b = C.budgetStatus([c], data.items, item.date.slice(0, 7))[0];
-    if (b.over) warn = 'Ojo: ya pasó el presupuesto de ' + c.name + ' (' + fmt(c.budget) + ') en ' + fmt(-b.left) + '.';
-    else if (b.pct >= 80) warn = 'Le quedan ' + fmt(b.left) + ' del presupuesto de ' + c.name + '.';
-  }
-  const resto = fundNote(item);
-  const fr = item.fund ? balOf(item.fund) : null;
-  const msg = 'Guardado: ' + c.name + (item.note ? ' (' + item.note + ')' : '') + ' ' + fmt(amount) + (fijo ? '. Quedó en Pagos de cada mes' : '') + resto;
-  toast(warn ? msg + '. ' + warn : msg, () => { data.items = data.items.filter(i => i.id !== item.id); if (fijo) data.fixed = data.fixed.filter(f => f.id !== item.fixedId); save(); render(); toast('Se quitó el último registro.'); }, (!!warn && warn.startsWith('Ojo')) || (!!fr && fr.balance < 0 && item.type === 'gasto'));
+  announceSaved(item, fijo);
 }
 
 // ---------- movimientos ----------
@@ -780,7 +804,9 @@ function historyCard() {
 // ---------- ajustes ----------
 function renderAjustes() {
   $('bkInfo').textContent = data.lastBackup ? 'Última copia: ' + C.parseYmd(data.lastBackup).toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' }) + '.' : 'Todavía no ha guardado ninguna copia.';
-  $('bkShare').hidden = !canShareFile();
+  const share = canShareFile();
+  $('bkShare').textContent = share ? 'Enviar copia (WhatsApp, Drive…)' : 'Guardar copia en el celular';
+  $('bkSave').hidden = !share;
   const row = c => '<button type="button" class="row" data-editcat="' + esc(c.id) + '"' + (c.hidden ? ' style="opacity:.5"' : '') + '>' + icoHtml(c) + '<span class="t">' + esc(c.name) + '<span>' + (c.hidden ? 'Escondida' : c.budget ? 'Presupuesto: ' + fmt(c.budget) + ' al mes' : c.type === 'gasto' ? 'Sin presupuesto' : 'Ingreso') + '</span></span></button>';
   $('catList').innerHTML = '<p class="day">Gastos</p>' + data.cats.filter(c => c.type === 'gasto').map(row).join('') +
     '<p class="day">Ingresos</p>' + data.cats.filter(c => c.type === 'ingreso').map(row).join('');
@@ -788,6 +814,8 @@ function renderAjustes() {
   if (document.activeElement !== $('miNombre')) $('miNombre').value = data.settings.name;
   $('porUso').checked = data.settings.sortByUse;
   $('appVersion').textContent = APP_VERSION;
+  $('persistInfo').hidden = persisted === null;
+  $('persistInfo').textContent = persisted ? 'Chrome protege sus cuentas: no las borra aunque el celular se quede sin espacio.' : 'Chrome todavía no protege sus cuentas cuando el celular se queda sin espacio. Instalar la app ayuda; mientras tanto, guarde copias.';
   document.querySelectorAll('[data-bkevery]').forEach(b => b.setAttribute('aria-pressed', Number(b.dataset.bkevery) === data.settings.backupEvery));
   $('fundInfo').innerHTML = hasFunds() ? '<button type="button" class="plata ' + balances().level + '" data-go="fondos"><p>Tiene ' + data.funds.length + (data.funds.length === 1 ? ' fondo' : ' fondos') + ' con <b>' + fmt(balances().total) + '</b></p><p>Toque aquí para verlos.</p></button>' : '';
   $('addFund').textContent = hasFunds() ? 'Agregar otro fondo' : 'Crear un fondo';
@@ -909,6 +937,7 @@ document.addEventListener('click', e => {
   if (!t) return;
   if (t.dataset.go) { if (t.closest('nav')) { st.fcat = ''; st.ffund = ''; } go(t.dataset.go); }
   else if (t.dataset.k) press(t.dataset.k);
+  else if (t.dataset.vt) setVoiceType(t.dataset.vt);
   else if (t.dataset.cat) addItem(t.dataset.cat);
   else if (t.dataset.item) editItem(t.dataset.item);
   else if (t.dataset.editcat) editCat(t.dataset.editcat);
@@ -946,11 +975,18 @@ $('borrarTodo').addEventListener('click', async () => {
 });
 $('addFund2').addEventListener('click', () => editFund(null));
 $('trBtn').addEventListener('click', transferDlg);
-$('bkSave').addEventListener('click', () => { if (download(backupName(), backupText(), 'application/json')) { markBackup(); toast('Copia guardada en Descargas.'); } });
-$('bkShare').addEventListener('click', () => {
+$('bkSave').addEventListener('click', saveBackupFile);
+// Copia en un toque: la hoja de compartir del celular (WhatsApp, Drive, correo); si no se puede, se guarda en Descargas.
+function saveBackupFile() { if (download(backupName(), backupText(), 'application/json')) { markBackup(); toast('Copia guardada en Descargas.'); } }
+function quickBackup() {
+  if (!canShareFile()) { saveBackupFile(); return; }
   const f = new File([backupText()], backupName(), { type: 'application/json' });
-  navigator.share({ files: [f], title: 'Copia de CuentaHogar' }).then(() => { markBackup(); toast('Copia enviada.'); }).catch(() => {});
-});
+  navigator.share({ files: [f], title: 'Copia de CuentaHogar', text: 'Copia de CuentaHogar del ' + new Date().toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' }) + '. Guárdela: sirve para recuperar las cuentas.' })
+    .then(() => { markBackup(); toast('Copia enviada. Guárdela donde no se pierda.'); })
+    .catch(err => { if (!err || err.name !== 'AbortError') saveBackupFile(); });
+}
+$('bkShare').addEventListener('click', quickBackup);
+$('bkQuick').addEventListener('click', quickBackup);
 $('csv').addEventListener('click', () => { if (download('cuentahogar-' + today() + '.csv', C.toCSV(data), 'text/csv;charset=utf-8')) toast('Archivo para Excel en Descargas.'); });
 $('bkLoad').addEventListener('click', () => $('bkFile').click());
 $('bkFile').addEventListener('change', async e => {
@@ -959,11 +995,96 @@ $('bkFile').addEventListener('change', async e => {
   let clean;
   try { clean = C.validateBackup(JSON.parse(await f.text())); }
   catch (err) { toast(err instanceof SyntaxError ? 'Ese archivo no es una copia de CuentaHogar.' : err.message, null, true); return; }
-  const ok = await ask('¿Cambiar lo que hay ahora por esta copia? Tiene ' + clean.items.length + ' registros. Lo que tiene ahora (' + data.items.length + ' registros) se reemplaza.', 'Sí, restaurar');
+  const del = clean.lastBackup && /^\d{4}-\d{2}-\d{2}$/.test(clean.lastBackup) ? ' del ' + C.parseYmd(clean.lastBackup).toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+  const ok = await ask('¿Cambiar lo que hay ahora por esta copia' + del + '? La copia tiene ' + clean.items.length + ' registros. Lo que tiene ahora (' + data.items.length + ' registros) se reemplaza.', 'Sí, restaurar');
   if (!ok) return;
+  const antes = JSON.stringify(data);
+  try { localStorage.setItem(KEY + '.antes', antes); } catch (e) {}
   data = migrate({ v: 2, cats: clean.cats, items: clean.items, fixed: clean.fixed, textSize: clean.textSize, funds: clean.funds, transfers: clean.transfers, settings: clean.settings, lastBackup: clean.lastBackup });
-  save(); applyTextSize(); render(); toast('Copia restaurada.' + (clean.skipped ? ' Se omitieron ' + clean.skipped + ' registros dañados.' : ''));
+  save(); applyTextSize(); render();
+  toast('Copia restaurada.' + (clean.skipped ? ' Se omitieron ' + clean.skipped + ' registros dañados.' : ''), () => { data = migrate(JSON.parse(antes)); save(); applyTextSize(); render(); toast('Volvió a lo que tenía antes.'); });
 });
+
+// ---------- anotar hablando ----------
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+$('micBtn').hidden = !SR;
+let voiceType = 'gasto';
+function listen() {
+  if (!SR) return;
+  if (navigator.onLine === false) { toast('Para anotar hablando necesita internet. Puede escribirlo con los números.', null, true); return; }
+  let r;
+  try { r = new SR(); } catch (e) { toast('Este celular no deja anotar hablando. Escríbalo con los números.', null, true); return; }
+  r.lang = 'es-CO'; r.interimResults = true; r.maxAlternatives = 3; r.continuous = false;
+  let done = false, heard = '', alts = [];
+  const stop = () => { if (!done) { done = true; try { r.abort(); } catch (e) {} } };
+  openDlg('<h3>Hable ahora</h3><p class="note" style="margin:0 0 12px">Diga, por ejemplo: «gasté veinte mil en mercado» o «recibí cincuenta mil de mi hijo».</p><p class="oido on" id="oido" aria-live="polite">Escuchando…</p><div class="acts"><button value="cancel" class="ghost">Cancelar</button></div>', stop);
+  r.onresult = e => {
+    let t = ''; for (const res of e.results) t += res[0].transcript;
+    if ($('oido')) $('oido').textContent = t || 'Escuchando…';
+    const last = e.results[e.results.length - 1];
+    if (last.isFinal) { heard = t; alts = Array.from(last, a => a.transcript); if (e.results.length > 1) alts = [t].concat(alts); }
+  };
+  r.onerror = e => {
+    if (done) return; done = true; $('dlg').close();
+    const m = e.error === 'not-allowed' || e.error === 'service-not-allowed' ? 'Chrome no tiene permiso para usar el micrófono. Puede darlo tocando el candado junto a la dirección, en Permisos.'
+      : e.error === 'no-speech' ? 'No se escuchó nada. Toque otra vez y hable cerca del celular.'
+      : e.error === 'network' ? 'Para anotar hablando necesita internet. Puede escribirlo con los números.'
+      : e.error === 'aborted' ? '' : 'No se pudo escuchar. Intente otra vez.';
+    if (m) toast(m, null, true);
+  };
+  r.onend = () => {
+    if (done) return; done = true; $('dlg').close();
+    if (!heard) { toast('No se escuchó nada. Toque otra vez y hable cerca del celular.', null, true); return; }
+    confirmSpoken(bestSpoken(alts.length ? alts : [heard]));
+  };
+  try { r.start(); } catch (e) { done = true; $('dlg').close(); toast('No se pudo usar el micrófono. Intente otra vez.', null, true); }
+}
+function bestSpoken(list) {
+  const ps = list.map(t => C.parseSpoken(t, data.cats, data.funds));
+  const p = Object.assign({}, ps.find(x => x.amount && x.cat) || ps.find(x => x.amount) || ps[0]);
+  if (!p.cat) { const o = ps.find(x => x.cat && (!p.type || x.type === p.type)); if (o) { p.cat = o.cat; p.type = p.type || o.type; } }
+  return p;
+}
+function voiceCatOptions(sel) {
+  const list = data.cats.filter(c => c.type === voiceType && (!c.hidden || c.id === sel));
+  return '<option value="">Elija…</option>' + list.map(c => '<option value="' + esc(c.id) + '"' + (c.id === sel ? ' selected' : '') + '>' + esc(c.name) + '</option>').join('');
+}
+function setVoiceType(t) {
+  voiceType = t;
+  document.querySelectorAll('[data-vt]').forEach(b => b.setAttribute('aria-pressed', b.dataset.vt === t));
+  const cur = $('vCat').value, c = catById(cur);
+  $('vCat').innerHTML = voiceCatOptions(c.type === t ? cur : '');
+  $('vCatL').firstChild.textContent = t === 'gasto' ? 'En qué fue' : 'De dónde vino';
+}
+function confirmSpoken(p) {
+  voiceType = p.type || st.type;
+  const d = new Date(); d.setDate(d.getDate() + (p.offset || 0));
+  const fundSel = p.fund && fundById(p.fund) ? p.fund : 'auto';
+  const fundHtml = hasFunds() ? '<label>Fondo<select id="vFund"><option value="auto"' + (fundSel === 'auto' ? ' selected' : '') + '>El de siempre</option>' + data.funds.map(f => '<option value="' + esc(f.id) + '"' + (f.id === fundSel ? ' selected' : '') + '>' + esc(f.name) + '</option>').join('') + '<option value="none">Ninguno</option></select></label>' : '';
+  openDlg('<h3>' + (p.amount ? '¿Así está bien?' : 'No entendí cuánto') + '</h3>' +
+    '<p class="note" style="margin:0 0 12px">Escuché: «' + esc(p.heard) + '»</p>' +
+    '<div class="seg" role="group" aria-label="Tipo de movimiento"><button type="button" data-vt="gasto" aria-pressed="' + (voiceType === 'gasto') + '">Gasto</button><button type="button" data-vt="ingreso" class="ing" aria-pressed="' + (voiceType === 'ingreso') + '">Ingreso</button></div>' +
+    '<label>Cuánto<input id="vMonto" inputmode="numeric" autocomplete="off" placeholder="Ej.: 20.000" value="' + (p.amount ? fmt(p.amount).replace(/[^0-9.]/g, '') : '') + '"></label>' +
+    '<label id="vCatL">' + (voiceType === 'gasto' ? 'En qué fue' : 'De dónde vino') + '<select id="vCat">' + voiceCatOptions(p.cat) + '</select></label>' + fundHtml +
+    '<label>Detalle (si quiere)<input id="vNota" maxlength="120" autocomplete="off" value="' + esc(p.note || '') + '"></label>' +
+    '<label>Fecha<input type="date" id="vFecha" max="' + today() + '" value="' + C.ymd(d) + '"></label>' +
+    '<div class="acts"><button value="save" class="big">Guardar</button><button value="again" class="ghost">Repetir</button><button value="cancel" class="ghost">Cancelar</button></div>',
+    v => {
+      if (v === 'again') { setTimeout(listen, 50); return; }
+      if (v !== 'save') return;
+      const amount = Math.min(C.parseAmount($('vMonto').value), 999999999);
+      if (!amount) { toast('Escriba cuánto fue.', null, true); return false; }
+      const cat = $('vCat').value;
+      if (!cat) { toast(voiceType === 'gasto' ? 'Elija en qué fue.' : 'Elija de dónde vino.', null, true); return false; }
+      const date = $('vFecha').value && $('vFecha').value <= today() ? $('vFecha').value : today();
+      const item = { id: uid(), type: voiceType, amount, cat, note: $('vNota').value.trim().slice(0, 120), date, ts: Date.now() };
+      const fsel = hasFunds() ? $('vFund').value : 'none';
+      if (fsel !== 'none') { const fid = fsel === 'auto' ? C.pickFund(data.funds, data.items, item.type, cat, catById(cat).name) : fsel; if (fundById(fid)) item.fund = fid; }
+      data.items.push(item); data.settings.hola = false; save(); render();
+      announceSaved(item, false);
+    });
+}
+$('micBtn').addEventListener('click', listen);
 
 // instalar como app
 let installEvt = null;
@@ -985,7 +1106,7 @@ function start(saved) {
   }
   applyTextSize();
   go(st.view);
-  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  askPersist();
   if ('serviceWorker' in navigator && !inFrame && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});

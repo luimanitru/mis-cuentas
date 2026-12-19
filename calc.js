@@ -222,6 +222,92 @@
     return (fund.initial || 0) + (target - now);
   }
 
-  const api = { fundBalances, pickFund, initialFor, weekSummary, pendingFixed, projection, historyInsights, norm, searchItems, frequentNotes, ymd, parseYmd, addMonths, daysInMonth, inMonth, sum, byCategory, monthSummary, pctChange, lastMonths, budgetStatus, parseAmount, toCSV, validateBackup };
+
+  // ---------- anotar hablando ----------
+  // Entiende frases como "gasté veinte mil en mercado", "recibí $50.000 de mi hijo" o "pagué la luz 85 lucas".
+  const NUM = { cero: 0, un: 1, uno: 1, una: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10, once: 11, doce: 12, trece: 13, catorce: 14, quince: 15, dieciseis: 16, diecisiete: 17, dieciocho: 18, diecinueve: 19, veinte: 20, veintiun: 21, veintiuno: 21, veintiuna: 21, veintidos: 22, veintitres: 23, veinticuatro: 24, veinticinco: 25, veintiseis: 26, veintisiete: 27, veintiocho: 28, veintinueve: 29, treinta: 30, cuarenta: 40, cincuenta: 50, sesenta: 60, setenta: 70, ochenta: 80, noventa: 90, cien: 100, ciento: 100, doscientos: 200, doscientas: 200, trescientos: 300, trescientas: 300, cuatrocientos: 400, cuatrocientas: 400, quinientos: 500, quinientas: 500, seiscientos: 600, seiscientas: 600, setecientos: 700, setecientas: 700, ochocientos: 800, ochocientas: 800, novecientos: 900, novecientas: 900 };
+  const THOUSAND = new Set(['mil', 'luca', 'lucas', 'k']), MILLION = new Set(['millon', 'millones', 'palo', 'palos']);
+  const KEYWORDS = {
+    mercado: 'mercado arroz huevo huevos leche pan carne pollo fruta frutas verdura verduras tienda supermercado comida almuerzo granos aceite papas queso cafe azucar panela',
+    servicios: 'luz agua gas internet recibo recibos celular telefono energia factura',
+    salud: 'droga drogas drogueria medicina medicinas medicamento medicamentos pastillas cita medico doctor eps farmacia odontologo examen examenes',
+    transporte: 'bus buseta taxi uber pasaje pasajes transmilenio gasolina moto transporte',
+    arriendo: 'arriendo renta alquiler',
+    ropa: 'ropa zapatos camisa pantalon vestido blusa medias tenis',
+    regalos: 'regalo regalos cumpleanos',
+    iglesia: 'iglesia ofrenda ofrendas diezmo diezmos misa limosna parroquia',
+    familia: 'hijo hija hijos hijas familia hermano hermana nieto nieta',
+    pension: 'sueldo salario quincena'
+  };
+  const STOP = new Set(['en', 'de', 'del', 'para', 'por', 'la', 'el', 'los', 'las', 'un', 'una', 'unos', 'unas', 'y', 'pesos', 'peso', 'mi', 'mis', 'que', 'me', 'con', 'al', 'a']);
+  const VERBS = new Set(['gaste', 'gasto', 'pague', 'pago', 'compre', 'compro', 'di', 'recibi', 'recibo', 'dieron', 'dio', 'pagaron', 'llego', 'llegaron', 'consignaron', 'consigno', 'mandaron', 'mando', 'giraron', 'regalaron', 'cobre', 'gane', 'ingreso', 'entraron', 'entro', 'salio', 'salieron', 'hoy', 'ayer', 'antier', 'anteayer']);
+  function numToken(t) {
+    const x = t.replace(/^\$/, '');
+    if (/^\d{1,3}([.,]\d{3})+$/.test(x)) return Number(x.replace(/[.,]/g, ''));
+    if (/^\d+[.,]\d{1,2}$/.test(x)) return Number(x.replace(',', '.'));
+    if (/^\d+k$/.test(x)) return Number(x.slice(0, -1)) * 1000;
+    if (/^\d+$/.test(x)) return Number(x);
+    return null;
+  }
+  const isAmountWord = t => numToken(t) !== null || t in NUM || THOUSAND.has(t) || MILLION.has(t) || t === 'medio' || t === 'media';
+  function amountOf(toks) {
+    let total = 0, cur = 0, last = 1;
+    for (const t of toks) {
+      const n = numToken(t);
+      if (n !== null) cur += n;
+      else if (t in NUM) cur += NUM[t];
+      else if (THOUSAND.has(t)) { cur = (cur || 1) * 1000; last = 1000; }
+      else if (MILLION.has(t)) { total += (cur || 1) * 1e6; cur = 0; last = 1e6; }
+      else if (t === 'medio' || t === 'media') cur += last > 1 ? last / 2 : 0;
+    }
+    return Math.round(total + cur);
+  }
+  function parseSpoken(text, cats, funds) {
+    const raw = String(text || '').trim().split(/\s+/).filter(Boolean);
+    const toks = raw.map(w => norm(w).replace(/[¿?¡!"“”.,;:]+$/g, '').replace(/^[¿¡"“”]+/, ''));
+    // tramos de palabras que forman un número; se queda con el mayor
+    const runs = [];
+    for (let i = 0; i < toks.length; i++) {
+      if (!isAmountWord(toks[i]) || THOUSAND.has(toks[i]) && toks[i] === 'k') continue;
+      let j = i;
+      while (j + 1 < toks.length && (isAmountWord(toks[j + 1]) || (toks[j + 1] === 'y' && j + 2 < toks.length && isAmountWord(toks[j + 2])))) j++;
+      let k = j; while (k + 1 < toks.length && (toks[k + 1] === 'pesos' || toks[k + 1] === 'peso')) k++;
+      const words = toks.slice(i, j + 1);
+      const onlyArticle = words.length === 1 && (words[0] === 'un' || words[0] === 'una');
+      if (!onlyArticle) runs.push({ i, j: k, value: amountOf(words) });
+      i = k;
+    }
+    const best = runs.reduce((a, r) => (!a || r.value > a.value ? r : a), null);
+    const amount = best && best.value >= 1 && best.value <= 999999999 ? best.value : 0;
+    const t = ' ' + toks.join(' ') + ' ';
+    let type = null;
+    if (/ (recibi|recibo|ingreso|ingresaron|entraron|entro|cobre|gane) | me (dieron|dio|pagaron|pago|llego|llegaron|consignaron|consigno|mandaron|mando|giraron|regalaron) /.test(t)) type = 'ingreso';
+    else if (/ (gaste|gasto|pague|pago|compre|compro|di|salio|salieron) /.test(t)) type = 'gasto';
+    const offset = / (antier|anteayer|antes de ayer) /.test(t) ? -2 : / ayer /.test(t) ? -1 : 0;
+    // fondo: "del fondo X", "de la alcancía", "sacado de X"
+    let fund = '', fundSpan = null;
+    for (const f of funds || []) {
+      const fn = norm(f.name); if (fn.length < 3) continue;
+      const m = new RegExp(' (?:de|del|desde|fondo|sobre|bolsillo)(?: (?:la|el|los|las|mi|mis|fondo|sobre))* ' + fn.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ' ').exec(t);
+      if (m) { fund = f.id; const before = t.slice(0, m.index + 1).trim(); const a = before ? before.split(' ').length : 0; fundSpan = [a, a + m[0].trim().split(' ').length - 1]; break; }
+    }
+    // categoría: primero por su nombre, después por palabras típicas
+    const tNoFund = fundSpan ? ' ' + toks.filter((_, k) => k < fundSpan[0] || k > fundSpan[1]).join(' ') + ' ' : t;
+    const pool = (cats || []).filter(c => !c.hidden && (!type || c.type === type));
+    let cat = null;
+    for (const c of pool) { const cn = norm(c.name); if (tNoFund.includes(' ' + cn + ' ') || cn.split(' ').some(w => w.length >= 4 && tNoFund.includes(' ' + w + ' '))) { cat = c; break; } }
+    if (!cat) for (const c of pool) { const kw = KEYWORDS[c.id]; if (kw && kw.split(' ').some(w => tNoFund.includes(' ' + w + ' '))) { cat = c; break; } }
+    if (!type && cat) type = cat.type;
+    // detalle: lo que se dijo después del monto (o antes, si el monto quedó al final)
+    const skip = new Set(); if (best) for (let k = best.i; k <= best.j; k++) skip.add(k);
+    if (fundSpan) for (let k = fundSpan[0]; k <= fundSpan[1]; k++) skip.add(k);
+    const pick = (a, b) => { const out = []; for (let k = a; k < b; k++) if (!skip.has(k) && !VERBS.has(toks[k]) && !(toks[k] === 'antes' && toks[k + 1] === 'de')) out.push(k); while (out.length && STOP.has(toks[out[0]])) out.shift(); while (out.length && STOP.has(toks[out[out.length - 1]])) out.pop(); return out.map(k => raw[k].replace(/[.,;:!?]+$/, '')).join(' '); };
+    let note = best ? pick(best.j + 1, toks.length) : '';
+    if (!note && best) note = pick(0, best.i);
+    if (cat && (norm(note) === norm(cat.name) || norm(note) === '')) note = '';
+    return { amount, type, cat: cat ? cat.id : '', fund, note: note.slice(0, 120), offset, heard: String(text || '').trim() };
+  }
+
+  const api = { fundBalances, pickFund, initialFor, weekSummary, pendingFixed, projection, historyInsights, norm, searchItems, frequentNotes, ymd, parseYmd, addMonths, daysInMonth, inMonth, sum, byCategory, monthSummary, pctChange, lastMonths, budgetStatus, parseAmount, toCSV, validateBackup, parseSpoken };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else g.Calc = api;
 })(typeof self !== 'undefined' ? self : this);

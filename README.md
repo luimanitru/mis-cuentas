@@ -56,6 +56,7 @@ Se puede, con Chrome del celular:
 ## Parte 3. Cómo se usa (para explicarle a ella)
 
 - **Anotar un gasto:** escribe el valor con los números grandes → **Siguiente** → toca la categoría. Listo. Si se equivocó, toca **Deshacer** en el aviso de abajo.
+- **Anotar hablando:** toca **Decirlo hablando** y dice, por ejemplo, "gasté veinte mil en mercado", "pagué la luz 85 mil" o "recibí cincuenta mil de mi hijo". La app muestra lo que entendió (gasto o ingreso, valor, categoría, fondo, detalle y fecha; entiende "ayer" y "antier") y solo guarda cuando ella toca **Guardar**. Si algo quedó mal, lo corrige ahí mismo o toca **Repetir**. Necesita internet, porque el reconocimiento de voz es el de Google en Chrome; la primera vez Chrome pide permiso para el micrófono y hay que darle **Permitir**. Si el celular no lo permite, el botón no aparece.
 - **Detalle (si quiere):** antes de tocar la categoría puede escribir qué compró ("arroz y huevos", "recibo de la luz"). La app le sugiere lo que ya ha escrito.
 - **Ingreso:** arriba cambia **Gasto** por **Ingreso** cuando le entre plata (dinero que recibe, ayuda familiar…).
 - **Más opciones:** cambiar la fecha o marcar **Se paga cada mes** (arriendo, servicios). Esos pagos aparecen luego en Anotar con un botón para registrarlos con un toque.
@@ -104,8 +105,9 @@ Los datos viven solo en el celular de ella, dentro de Chrome. Se pueden perder s
 - cambia de celular.
 
 Para cuidarlos:
-- En **Ajustes → Enviar copia**, la app comparte un archivo por WhatsApp o correo. Que te lo mande una vez al mes; la app se lo recuerda (cada semana o cada mes, según lo elegido en Ajustes).
-- **Celular nuevo:** instala la app igual (Parte 2) y en **Ajustes → Restaurar una copia** elige el archivo.
+- **Copia en un toque:** cuando la app le recuerda la copia, el aviso trae el botón **Hacer copia**, que abre la hoja de compartir del celular: ella elige WhatsApp (por ejemplo, el chat contigo), Drive o correo, y listo. También está en **Ajustes → Enviar copia**. Si el celular no deja compartir, la copia se guarda en Descargas.
+- **Celular nuevo o datos perdidos:** instala la app igual (Parte 2), descarga el archivo de la copia desde WhatsApp o Drive y en **Ajustes → Restaurar una copia** elígelo. Antes de reemplazar, la app dice de qué fecha es la copia y cuántos registros tiene, y después del cambio deja **Deshacer** unos segundos por si fue un error.
+- **Que Chrome no los borre:** la app le pide a Chrome guardar los datos de forma protegida, para que no los borre cuando el celular se queda sin espacio. En **Ajustes → Copias y datos** dice si Chrome lo concedió. Instalada como app (Parte 2), casi siempre lo concede. Aun así no reemplaza la copia: si borran los datos de Chrome a mano o cambia de celular, solo la copia los salva.
 - **Descargar para Excel** genera un `.csv` que abre en Excel o Google Sheets.
 
 ---
@@ -113,5 +115,5 @@ Para cuidarlos:
 ## Parte 6. Si después cambias algo de la app
 
 1. En el repositorio de GitHub toca **Add file → Upload files** y sube los archivos nuevos (reemplazan a los viejos).
-2. En `sw.js` cambia `cuentahogar-v5` por el siguiente número (`v6`, `v7`…). Sin esto el celular sigue mostrando la versión guardada.
+2. En `sw.js` cambia `cuentahogar-v6` por el siguiente número (`v7`, `v8`…). Sin esto el celular sigue mostrando la versión guardada.
 3. El celular de ella toma la versión nueva la segunda vez que abra la app. Sus datos no se tocan.

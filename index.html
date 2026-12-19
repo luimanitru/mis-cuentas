@@ -29,7 +29,7 @@ h1,h2,h3{margin:0;line-height:1.1;font-weight:600}
 header{padding:calc(14px + env(safe-area-inset-top)) 18px 6px;display:flex;align-items:center;justify-content:space-between;gap:12px}
 header h1{font-size:22px;font-weight:700;letter-spacing:-.01em}
 .brand{display:flex;align-items:center;gap:10px}.brand svg{width:40px;height:40px;flex:none}
-.hola{display:flex;align-items:center;gap:16px;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:16px;margin:4px 0 12px}
+.hola{position:relative;padding-right:44px !important;display:flex;align-items:center;gap:16px;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:16px;margin:4px 0 12px}
 .hola svg{width:84px;height:84px;flex:none}.hola p{margin:0;font-size:17px}.hola b{display:block;font-size:22px;margin-bottom:4px}
 .sec{font-size:15px;font-weight:700;color:var(--soft);margin:22px 4px 8px}
 .sec:first-child{margin-top:6px}
@@ -114,6 +114,11 @@ details.more label input{margin-top:6px;color:var(--ink)}
 .oido.on::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--pink);margin-right:10px;vertical-align:middle;animation:latido 1s infinite}
 @keyframes latido{50%{opacity:.25}}
 dialog .seg{margin:0 0 14px}
+.x{position:absolute;top:6px;right:6px;width:40px;height:40px;min-height:0;padding:0;border-radius:50%;background:transparent;color:var(--soft);font-size:20px;line-height:1;box-shadow:none}
+.bkline{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:18px 0 0;padding:10px 44px 10px 14px;border:1px solid var(--line);border-radius:14px;color:var(--soft);font-size:15px}
+.bkline span{flex:1 1 180px}
+.bkline #bkQuick{min-height:40px;padding:0 14px;font-size:15px;background:var(--panel);color:var(--sky);border:2px solid var(--sky)}
+.bkline .x{top:50%;transform:translateY(-50%)}
 .banner{background:var(--pink);color:#fff;border-radius:16px;padding:12px 16px;margin:6px 0 14px;display:flex;gap:12px;align-items:center;justify-content:space-between;font-weight:600;font-size:16px}
 .banner button{background:#fff;color:var(--pink);padding:0 14px;min-height:44px;flex:none}
 .month{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0 14px}
@@ -190,8 +195,7 @@ dialog textarea{width:100%;height:160px;background:var(--bg);color:var(--soft);b
 <main>
 
 <section id="v-anotar" aria-label="Anotar">
-  <div id="bkBanner" class="banner" hidden><span>Hace rato no guarda una copia de sus cuentas.</span><button type="button" id="bkQuick">Hacer copia</button></div>
-  <div class="hola" id="hola" hidden><svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#c2410c"/><rect x="65" y="22" width="8" height="16" fill="#fdf6ee"/><path d="M50 17 87 48H77V82H23V48H13Z" fill="#fdf6ee"/><circle cx="50" cy="63" r="15.5" fill="#f2c94c"/><circle cx="50" cy="63" r="12.1" fill="none" stroke="#7c2d12" stroke-width="1.4"/><text x="50" y="63.5" text-anchor="middle" dominant-baseline="central" font-family="Hanken Grotesk, DejaVu Sans, Arial, sans-serif" font-weight="700" font-size="19" fill="#7c2d12">$</text></svg><p><b>Bienvenida a CuentaHogar</b>Escriba cuánto gastó, toque Siguiente y elija en qué fue.</p></div>
+  <div class="hola" id="hola" hidden><button type="button" class="x" id="holaX" aria-label="Cerrar la bienvenida">✕</button><svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#c2410c"/><rect x="65" y="22" width="8" height="16" fill="#fdf6ee"/><path d="M50 17 87 48H77V82H23V48H13Z" fill="#fdf6ee"/><circle cx="50" cy="63" r="15.5" fill="#f2c94c"/><circle cx="50" cy="63" r="12.1" fill="none" stroke="#7c2d12" stroke-width="1.4"/><text x="50" y="63.5" text-anchor="middle" dominant-baseline="central" font-family="Hanken Grotesk, DejaVu Sans, Arial, sans-serif" font-weight="700" font-size="19" fill="#7c2d12">$</text></svg><p><b>Bienvenida a CuentaHogar</b>Escriba cuánto gastó, toque Siguiente y elija en qué fue.</p></div>
   <div id="plata" hidden></div>
   <div class="seg" role="group" aria-label="Tipo de movimiento">
     <button type="button" id="tGasto" aria-pressed="true">Gasto</button>
@@ -209,6 +213,7 @@ dialog textarea{width:100%;height:160px;background:var(--bg);color:var(--soft);b
     </div>
     <button type="button" class="big" id="sig" disabled>Siguiente</button>
     <div id="fijos"></div>
+    <div id="bkLine" class="bkline" hidden><span>Hace rato no hace copia de sus cuentas.</span><button type="button" id="bkQuick">Hacer copia</button><button type="button" class="x" id="bkX" aria-label="Recordármelo más adelante">✕</button></div>
   </div>
   <div id="paso2" hidden>
     <div class="chosen"><b id="montoElegido">$ 0</b><button type="button" class="ghost" id="volver">Cambiar valor</button></div>
@@ -356,7 +361,7 @@ dialog textarea{width:100%;height:160px;background:var(--bg);color:var(--soft);b
 {
 const C = window.Calc;
 const KEY = 'misCuentas.v1';
-const APP_VERSION = '1.5';
+const APP_VERSION = '1.6';
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0, minimumFractionDigits: 0 });
@@ -410,7 +415,7 @@ function load() {
   return freshData();
 }
 function freshData() {
-  return { v: 2, cats: JSON.parse(JSON.stringify(DEFAULT_CATS)), items: [], fixed: [], textSize: 1, funds: [], transfers: [], settings: { name: '', sortByUse: false, backupEvery: 30, hola: false }, lastBackup: null };
+  return { v: 2, cats: JSON.parse(JSON.stringify(DEFAULT_CATS)), items: [], fixed: [], textSize: 1, funds: [], transfers: [], settings: { name: '', sortByUse: false, backupEvery: 30, hola: false, holaVisto: false, bkSnooze: '' }, lastBackup: null };
 }
 // Los colores de la primera versión eran para fondo azul: se pasan a la paleta cálida
 function migrate(d) {
@@ -422,7 +427,7 @@ function migrate(d) {
   if (!Array.isArray(d.transfers)) d.transfers = [];
   delete d.money;
   if (!d.settings || typeof d.settings !== 'object') d.settings = {};
-  d.settings = { name: typeof d.settings.name === 'string' ? d.settings.name.slice(0, 30) : '', sortByUse: !!d.settings.sortByUse, backupEvery: [0, 7, 30].includes(d.settings.backupEvery) ? d.settings.backupEvery : 30, hola: !!d.settings.hola };
+  d.settings = { name: typeof d.settings.name === 'string' ? d.settings.name.slice(0, 30) : '', sortByUse: !!d.settings.sortByUse, backupEvery: [0, 7, 30].includes(d.settings.backupEvery) ? d.settings.backupEvery : 30, hola: !!d.settings.hola, holaVisto: !!d.settings.holaVisto || d.items.length > 0, bkSnooze: /^\d{4}-\d{2}-\d{2}$/.test(d.settings.bkSnooze) ? d.settings.bkSnooze : '' };
   d.v = 2;
   return d;
 }
@@ -563,14 +568,16 @@ function render() {
 function needsBackup() {
   const every = data.settings.backupEvery;
   if (!data.items.length || !every) return false;
+  const snooze = data.settings.bkSnooze;
+  if (snooze && (new Date() - C.parseYmd(snooze)) / 864e5 < every) return false;
   if (!data.lastBackup) return data.items.length >= 10;
   return (new Date() - C.parseYmd(data.lastBackup)) / 864e5 > every;
 }
 function renderAnotar() {
   const g = st.type === 'gasto';
   $('tGasto').setAttribute('aria-pressed', g); $('tIngreso').setAttribute('aria-pressed', !g);
-  $('bkBanner').hidden = !needsBackup();
-  $('hola').hidden = (data.items.length > 0 && !data.settings.hola) || st.step !== 1;
+  $('bkLine').hidden = !needsBackup();
+  $('hola').hidden = st.step !== 1 || !(data.settings.hola || (!data.settings.holaVisto && data.items.length === 0));
   $('hola').querySelector('b').textContent = 'Bienvenida a CuentaHogar' + (data.settings.name ? ', ' + data.settings.name : '');
   $('plata').hidden = !hasFunds() || st.step !== 1;
   $('plata').innerHTML = fondosPill();
@@ -636,7 +643,7 @@ function addItem(catId) {
   const fijo = $('esFijo').checked;
   if (hasFunds() && st.fund !== 'none') { const fid = st.fund === 'auto' ? C.pickFund(data.funds, data.items, item.type, catId, catById(catId).name) : st.fund; if (fundById(fid)) item.fund = fid; }
   if (fijo) { const f = { id: 'f' + uid(), type: item.type, amount, cat: catId, note: item.note }; data.fixed.push(f); item.fixedId = f.id; }
-  data.items.push(item); data.settings.hola = false; save();
+  data.items.push(item); data.settings.hola = false; data.settings.holaVisto = true; save();
   $('esFijo').checked = false;
   const c = catById(catId);
   st.amount = ''; st.step = 1; st.fund = 'auto'; $('nota').value = ''; $('fecha').value = today(); $('mas').open = false; $('nota').blur();
@@ -906,7 +913,7 @@ const backupText = () => JSON.stringify({ app: 'CuentaHogar', v: 2, cats: data.c
 function canShareFile() {
   try { return !inFrame && !!navigator.canShare && navigator.canShare({ files: [new File(['x'], 'x.json', { type: 'application/json' })] }); } catch (e) { return false; }
 }
-function markBackup() { data.lastBackup = today(); save(); render(); }
+function markBackup() { data.lastBackup = today(); data.settings.bkSnooze = ''; save(); render(); }
 function download(name, text, type) {
   if (inFrame) { // en la vista previa no se pueden descargar archivos
     openDlg('<h3>' + esc(name) + '</h3><p class="note" style="margin:0 0 10px">En la vista previa no se pueden descargar archivos. Cuando la app esté instalada en el celular, este botón guarda el archivo en Descargas.</p><textarea readonly id="cpTxt"></textarea><div class="acts"><button value="copy" type="button" class="big" id="cpBtn">Copiar</button><button value="cancel" class="ghost">Cerrar</button></div>', () => {});
@@ -1003,6 +1010,8 @@ function quickBackup() {
 }
 $('bkShare').addEventListener('click', quickBackup);
 $('bkQuick').addEventListener('click', quickBackup);
+$('bkX').addEventListener('click', () => { data.settings.bkSnooze = today(); save(); renderAnotar(); toast('Se lo recuerdo más adelante. La copia también está en Ajustes.'); });
+$('holaX').addEventListener('click', () => { data.settings.hola = false; data.settings.holaVisto = true; save(); renderAnotar(); });
 $('csv').addEventListener('click', () => { if (download('cuentahogar-' + today() + '.csv', C.toCSV(data), 'text/csv;charset=utf-8')) toast('Archivo para Excel en Descargas.'); });
 $('bkLoad').addEventListener('click', () => $('bkFile').click());
 $('bkFile').addEventListener('change', async e => {
@@ -1096,7 +1105,7 @@ function confirmSpoken(p) {
       const item = { id: uid(), type: voiceType, amount, cat, note: $('vNota').value.trim().slice(0, 120), date, ts: Date.now() };
       const fsel = hasFunds() ? $('vFund').value : 'none';
       if (fsel !== 'none') { const fid = fsel === 'auto' ? C.pickFund(data.funds, data.items, item.type, cat, catById(cat).name) : fsel; if (fundById(fid)) item.fund = fid; }
-      data.items.push(item); data.settings.hola = false; save(); render();
+      data.items.push(item); data.settings.hola = false; data.settings.holaVisto = true; save(); render();
       announceSaved(item, false);
     });
 }
